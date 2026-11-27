@@ -13,8 +13,13 @@ use Illuminate\View\View;
 
 class AuthController extends Controller
 {
-    public function showLogin(): View
+    /** Halaman login hanya untuk yang belum login; yang sudah login langsung ke dashboard. */
+    public function index(): View|RedirectResponse
     {
+        if (Auth::check()) {
+            return redirect(Auth::user()->dashboardRoute());
+        }
+
         return view('auth.login');
     }
 
@@ -25,19 +30,27 @@ class AuthController extends Controller
             'password' => ['required'],
         ]);
 
-        if (! Auth::attempt($credentials)) {
-            return back()
-                ->withErrors(['email' => 'Email atau password salah.'])
-                ->onlyInput('email');
+        if (Auth::attempt($credentials, $request->boolean('remember'))) {
+            $request->session()->regenerate();
+
+            // waktu login ditampilkan di menu profil (header)
+            session(['last_login' => now()]);
+
+            return redirect()->intended(Auth::user()->dashboardRoute())
+                ->with('success', 'Login berhasil!');
         }
 
-        $request->session()->regenerate();
-
-        return redirect()->intended(Auth::user()->dashboardRoute());
+        return back()
+            ->withErrors(['email' => 'Email atau password salah.'])
+            ->onlyInput('email');
     }
 
-    public function showRegister(): View
+    public function showRegister(): View|RedirectResponse
     {
+        if (Auth::check()) {
+            return redirect(Auth::user()->dashboardRoute());
+        }
+
         return view('auth.register');
     }
 
@@ -75,6 +88,7 @@ class AuthController extends Controller
 
         Auth::login($user);
         $request->session()->regenerate();
+        session(['last_login' => now()]);
 
         return redirect()->route('pasien.dashboard')->with('success', 'Registrasi berhasil. Selamat datang!');
     }

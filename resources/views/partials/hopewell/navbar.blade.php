@@ -20,9 +20,9 @@
 
             <div class="d-flex align-items-center gap-2 mt-3 mt-lg-0">
                 <a href="{{ route('pasien.reservasi.create') }}" class="btn-hw-primary">Buat Reservasi <i class="bi bi-arrow-right"></i></a>
-                <form action="{{ route('logout') }}" method="POST" class="m-0">
+                <form action="{{ route('auth.logout') }}" method="POST" class="m-0">
                     @csrf
-                    <button type="submit" class="btn-hw-outline" title="Keluar"><i class="bi bi-box-arrow-right"></i></button>
+                    <button type="submit" class="btn-hw-outline" title="Keluar{{ session('last_login') ? ' (login terakhir '.\Illuminate\Support\Carbon::parse(session('last_login'))->translatedFormat('d M Y, H:i').')' : '' }}"><i class="bi bi-box-arrow-right"></i></button>
                 </form>
             </div>
         </div>

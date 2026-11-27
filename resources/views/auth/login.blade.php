@@ -12,7 +12,7 @@
         <div class="alert-custom alert-custom-danger mb-3"><i class="bi bi-exclamation-triangle-fill alert-custom-icon"></i><div class="alert-custom-content">{{ $errors->first() }}</div></div>
     @endif
 
-    <form action="{{ route('login.submit') }}" method="POST" id="loginForm" class="needs-validation" novalidate>
+    <form action="{{ route('auth.login') }}" method="POST" id="loginForm" class="needs-validation" novalidate>
         @csrf
 
         <div class="login-form-group">
@@ -32,6 +32,11 @@
                     <i class="bi bi-eye"></i>
                 </button>
             </div>
+        </div>
+
+        <div class="form-check mb-1">
+            <input class="form-check-input" type="checkbox" name="remember" value="1" id="remember" @checked(old('remember'))>
+            <label class="form-check-label" for="remember">Ingat saya</label>
         </div>
 
         <button type="submit" class="btn-login mt-3" id="btn-submit">

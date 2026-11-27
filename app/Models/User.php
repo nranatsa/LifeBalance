@@ -11,7 +11,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 #[Fillable(['email', 'password', 'role', 'nama_lengkap', 'no_telepon'])]
-#[Hidden(['password'])]
+#[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
@@ -22,12 +22,6 @@ class User extends Authenticatable
         return [
             'password' => 'hashed',
         ];
-    }
-
-    /** Tabel users tidak punya kolom remember_token. */
-    public function getRememberTokenName(): string
-    {
-        return '';
     }
 
     public function pasien(): HasOne

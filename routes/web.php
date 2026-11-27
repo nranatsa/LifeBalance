@@ -10,17 +10,23 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', LandingController::class)->name('landing');
 
 /* ---------------------------------- Auth ---------------------------------- */
-Route::middleware('guest')->group(function () {
-    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [AuthController::class, 'login'])->name('login.submit');
-    Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
-    Route::post('/register', [AuthController::class, 'register'])->name('register.submit');
-});
+// Login & registrasi: pengecekan Auth::check() dilakukan di AuthController.
+Route::get('/login', [AuthController::class, 'index'])->name('login');
+Route::post('/login', [AuthController::class, 'login'])->name('auth.login');
+Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
+Route::post('/register', [AuthController::class, 'register'])->name('register.submit');
 
-Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
+Route::post('/logout', [AuthController::class, 'logout'])
+    ->middleware('checkislogin')
+    ->name('auth.logout');
+
+// Pintu masuk umum: belum login -> halaman login, sudah login -> dashboard sesuai role.
+Route::get('/dashboard', fn () => redirect(auth()->user()->dashboardRoute()))
+    ->middleware('checkislogin')
+    ->name('dashboard');
 
 /* ---------------------------------- Admin --------------------------------- */
-Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['checkislogin', 'checkrole:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [Admin\DashboardController::class, 'index'])->name('dashboard');
 
     Route::resource('paket', Admin\PaketLayananController::class);
@@ -40,13 +46,16 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('pembayaran/{pembayaran}', [Admin\PembayaranController::class, 'show'])->name('pembayaran.show');
     Route::patch('pembayaran/{pembayaran}/batalkan', [Admin\PembayaranController::class, 'batalkan'])->name('pembayaran.batalkan');
 
+    Route::get('laporan-keuangan', [Admin\LaporanKeuanganController::class, 'index'])->name('laporan.index');
+    Route::get('laporan-keuangan/export', [Admin\LaporanKeuanganController::class, 'export'])->name('laporan.export');
+
     Route::get('antrean', [Admin\AntreanController::class, 'index'])->name('antrean.index');
     Route::get('antrean/{antrean}', [Admin\AntreanController::class, 'show'])->name('antrean.show');
     Route::patch('antrean/{antrean}/status', [Admin\AntreanController::class, 'updateStatus'])->name('antrean.status');
 });
 
 /* ---------------------------------- Pasien -------------------------------- */
-Route::middleware(['auth', 'role:pasien'])->prefix('pasien')->name('pasien.')->group(function () {
+Route::middleware(['checkislogin', 'checkrole:pasien'])->prefix('pasien')->name('pasien.')->group(function () {
     Route::get('/', [Pasien\DashboardController::class, 'index'])->name('dashboard');
 
     Route::get('profil', [Pasien\ProfilController::class, 'edit'])->name('profil.edit');
@@ -60,7 +69,7 @@ Route::middleware(['auth', 'role:pasien'])->prefix('pasien')->name('pasien.')->g
 });
 
 /* --------------------------------- Terapis -------------------------------- */
-Route::middleware(['auth', 'role:terapis'])->prefix('terapis')->name('terapis.')->group(function () {
+Route::middleware(['checkislogin', 'checkrole:terapis'])->prefix('terapis')->name('terapis.')->group(function () {
     Route::get('jadwal-saya', [Terapis\JadwalSayaController::class, 'index'])->name('jadwal.index');
     Route::get('jadwal-saya/{reservasi}', [Terapis\JadwalSayaController::class, 'show'])->name('jadwal.show');
 

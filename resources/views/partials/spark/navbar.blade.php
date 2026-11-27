@@ -24,12 +24,20 @@
             </button>
             <ul class="dropdown-menu dropdown-menu-end dropdown-menu-profile" aria-labelledby="profile-dropdown">
                 <li class="dropdown-header">{{ ucfirst($authUser->role) }}</li>
+                @if (session('last_login'))
+                    <li>
+                        <span class="dropdown-item-text small text-muted">
+                            <i class="bi bi-clock-history"></i>
+                            Login terakhir: {{ \Illuminate\Support\Carbon::parse(session('last_login'))->translatedFormat('d M Y, H:i') }}
+                        </span>
+                    </li>
+                @endif
                 @if ($authUser->isTerapis())
                     <li><a class="dropdown-item" href="{{ route('terapis.profil.edit') }}"><i class="bi bi-person"></i> Profil Saya</a></li>
                     <li><hr class="dropdown-divider"></li>
                 @endif
                 <li>
-                    <form action="{{ route('logout') }}" method="POST">
+                    <form action="{{ route('auth.logout') }}" method="POST">
                         @csrf
                         <button type="submit" class="dropdown-item text-danger">
                             <i class="bi bi-box-arrow-right"></i> Keluar

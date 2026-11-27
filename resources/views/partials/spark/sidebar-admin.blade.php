@@ -19,6 +19,11 @@
                     </a>
                 </li>
                 <li class="sidebar-menu-item">
+                    <a href="{{ route('admin.laporan.index') }}" class="sidebar-menu-link {{ request()->routeIs('admin.laporan.*') ? 'active' : '' }}">
+                        <i class="bi bi-graph-up-arrow"></i><span>Laporan Keuangan</span>
+                    </a>
+                </li>
+                <li class="sidebar-menu-item">
                     <a href="{{ route('admin.pembayaran.index') }}" class="sidebar-menu-link {{ request()->routeIs('admin.pembayaran.*') ? 'active' : '' }}">
                         <i class="bi bi-wallet2"></i><span>Pembayaran</span>
                     </a>
