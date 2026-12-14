@@ -70,6 +70,8 @@ Route::middleware(['checkislogin', 'checkrole:pasien'])->prefix('pasien')->name(
 
 /* --------------------------------- Terapis -------------------------------- */
 Route::middleware(['checkislogin', 'checkrole:terapis'])->prefix('terapis')->name('terapis.')->group(function () {
+    Route::get('/', [Terapis\DashboardController::class, 'index'])->name('dashboard');
+
     Route::get('jadwal-saya', [Terapis\JadwalSayaController::class, 'index'])->name('jadwal.index');
     Route::get('jadwal-saya/{reservasi}', [Terapis\JadwalSayaController::class, 'show'])->name('jadwal.show');
 

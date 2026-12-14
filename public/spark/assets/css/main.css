@@ -414,8 +414,8 @@ body.sidebar-minimized .sidebar-profile {
     margin-right: -2.5rem;
     padding: 1.25rem 2.5rem;
     border-bottom: 1px solid rgba(0, 0, 0, 0.05);
-    display: grid !important;
-    grid-template-columns: 1fr 480px 1fr !important;
+    display: flex !important;
+    justify-content: space-between;
     align-items: center;
     margin-bottom: 2rem;
     gap: 1.5rem;
@@ -3185,3 +3185,16 @@ span.flatpickr-weekday {
 
 
 
+
+/* ---------------------------------------------------------------------
+   Paginasi (Bootstrap 5) - selaras dengan tema
+--------------------------------------------------------------------- */
+.pagination { gap: .35rem; flex-wrap: wrap; margin: 0; }
+.pagination .page-link {
+    border-radius: 10px !important; border: 1px solid var(--border-light);
+    color: var(--brand-forest-medium); font-weight: 600; min-width: 40px; text-align: center; box-shadow: none;
+}
+.pagination .page-link:hover { background: var(--brand-lime-translucent); color: var(--brand-forest-dark); }
+.pagination .page-item.active .page-link { background: var(--brand-forest-dark); border-color: var(--brand-forest-dark); color: var(--brand-lime); }
+.pagination .page-item.disabled .page-link { color: #9AA8A1; background: #F7F9F8; }
+nav[role=navigation] p.small { margin: 0; }

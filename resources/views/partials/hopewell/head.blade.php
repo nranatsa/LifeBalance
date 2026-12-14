@@ -23,6 +23,17 @@
     .hw-badge.selesai{background:#e2e8f0;color:#334155}
     .hw-badge.batal,.hw-badge.ditolak{background:#fee2e2;color:#991b1b}
     .page-banner{padding:2.2rem 0 1rem}
+
+    /* tampilan penuh mengikuti lebar layar */
+    .container{max-width:100%;padding-left:clamp(1rem,4vw,4.5rem);padding-right:clamp(1rem,4vw,4.5rem)}
+
+    /* paginasi */
+    .pagination{gap:.35rem;flex-wrap:wrap;margin:0}
+    .pagination .page-link{border-radius:10px!important;border:1px solid #e2e8f0;color:#16a34a;font-weight:600;min-width:40px;text-align:center;box-shadow:none}
+    .pagination .page-link:hover{background:#dcfce7;border-color:#bbf7d0;color:#15803d}
+    .pagination .page-item.active .page-link{background:#16a34a;border-color:#16a34a;color:#fff}
+    .pagination .page-item.disabled .page-link{color:#94a3b8;background:#f8fafc}
+    nav[role=navigation] p.small{margin:0}
 </style>
 
 @stack('styles')

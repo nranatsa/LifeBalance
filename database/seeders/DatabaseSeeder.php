@@ -79,5 +79,8 @@ class DatabaseSeeder extends Seeder
             'jenis_kelamin' => 'P',
             'alamat' => 'Jl. Contoh No. 1, Pekanbaru',
         ]);
+    
+        // paket bergambar, foto profil, akun tambahan, dan riwayat transaksi demo
+        $this->call(DemoDataSeeder::class);
     }
 }

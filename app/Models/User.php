@@ -34,6 +34,27 @@ class User extends Authenticatable
         return $this->hasOne(Terapis::class, 'user_id');
     }
 
+    /**
+     * URL foto profil untuk semua role.
+     * Terapis & pasien memakai foto_profil masing-masing, admin memakai gambar statis.
+     */
+    public function getAvatarUrlAttribute(): string
+    {
+        $foto = match ($this->role) {
+            'terapis' => $this->terapis?->foto_profil,
+            'pasien' => $this->pasien?->foto_profil,
+            default => null,
+        };
+
+        if ($foto) {
+            return asset('storage/'.$foto);
+        }
+
+        return $this->isAdmin()
+            ? asset('spark/assets/images/avatar-admin.jpg')
+            : asset('spark/assets/images/avatar.png');
+    }
+
     public function isAdmin(): bool
     {
         return $this->role === 'admin';
@@ -53,7 +74,7 @@ class User extends Authenticatable
     {
         return match ($this->role) {
             'admin' => route('admin.dashboard'),
-            'terapis' => route('terapis.jadwal.index'),
+            'terapis' => route('terapis.dashboard'),
             default => route('pasien.dashboard'),
         };
     }

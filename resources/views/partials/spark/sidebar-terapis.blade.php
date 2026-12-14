@@ -1,5 +1,5 @@
 <div class="sidebar-wrapper" id="sidebar">
-    <a href="{{ route('terapis.jadwal.index') }}" class="sidebar-brand">
+    <a href="{{ route('terapis.dashboard') }}" class="sidebar-brand">
         <i class="bi bi-asterisk"></i>
         <span>Life Balance</span>
     </a>
@@ -8,6 +8,11 @@
         <div class="sidebar-menu-section">
             <div class="sidebar-menu-title">Menu</div>
             <ul class="sidebar-menu-list">
+                <li class="sidebar-menu-item">
+                    <a href="{{ route('terapis.dashboard') }}" class="sidebar-menu-link {{ request()->routeIs('terapis.dashboard') ? 'active' : '' }}">
+                        <i class="bi bi-grid-fill"></i><span>Dashboard</span>
+                    </a>
+                </li>
                 <li class="sidebar-menu-item">
                     <a href="{{ route('terapis.jadwal.index') }}" class="sidebar-menu-link {{ request()->routeIs('terapis.jadwal.*') ? 'active' : '' }}">
                         <i class="bi bi-calendar-check"></i><span>Jadwal Saya</span>

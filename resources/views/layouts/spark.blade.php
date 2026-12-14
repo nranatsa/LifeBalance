@@ -1,8 +1,7 @@
 {{-- Layout template SPARK: dipakai oleh role ADMIN dan TERAPIS --}}
 @php
     $authUser = auth()->user();
-    $fotoSidebar = $authUser->isTerapis() ? $authUser->terapis?->foto_profil : null;
-    $avatarUrl = $fotoSidebar ? asset('storage/'.$fotoSidebar) : asset('spark/assets/images/avatar.png');
+    $avatarUrl = $authUser->avatar_url;
 @endphp
 <!DOCTYPE html>
 <html lang="id">

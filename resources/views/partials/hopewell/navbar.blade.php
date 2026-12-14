@@ -20,6 +20,9 @@
 
             <div class="d-flex align-items-center gap-2 mt-3 mt-lg-0">
                 <a href="{{ route('pasien.reservasi.create') }}" class="btn-hw-primary">Buat Reservasi <i class="bi bi-arrow-right"></i></a>
+                <a href="{{ route('pasien.profil.edit') }}" title="{{ auth()->user()->nama_lengkap }}" class="d-inline-flex">
+                    <img src="{{ auth()->user()->avatar_url }}" alt="Foto profil" style="width:42px;height:42px;border-radius:13px;object-fit:cover;border:2px solid #dcfce7;">
+                </a>
                 <form action="{{ route('auth.logout') }}" method="POST" class="m-0">
                     @csrf
                     <button type="submit" class="btn-hw-outline" title="Keluar{{ session('last_login') ? ' (login terakhir '.\Illuminate\Support\Carbon::parse(session('last_login'))->translatedFormat('d M Y, H:i').')' : '' }}"><i class="bi bi-box-arrow-right"></i></button>

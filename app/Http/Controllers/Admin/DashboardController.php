@@ -40,6 +40,21 @@ class DashboardController extends Controller
             ->limit(5)
             ->get();
 
-        return view('admin.dashboard', compact('stat', 'antreanHariIni', 'menungguBayar'));
+        // grafik pendapatan 7 hari terakhir (hari tanpa transaksi = 0)
+        $awal = today()->subDays(6);
+        $harian = Pembayaran::where('status_pembayaran', 'lunas')
+            ->whereBetween('tanggal_bayar', [$awal->copy()->startOfDay(), now()->endOfDay()])
+            ->selectRaw('DATE(tanggal_bayar) as tgl, SUM(total_bayar) as total')
+            ->groupBy('tgl')
+            ->pluck('total', 'tgl');
+
+        $grafik = ['label' => [], 'nilai' => []];
+        for ($i = 0; $i < 7; $i++) {
+            $hari = $awal->copy()->addDays($i);
+            $grafik['label'][] = $hari->translatedFormat('D, d M');
+            $grafik['nilai'][] = (float) ($harian[$hari->toDateString()] ?? 0);
+        }
+
+        return view('admin.dashboard', compact('stat', 'antreanHariIni', 'menungguBayar', 'grafik'));
     }
 }
