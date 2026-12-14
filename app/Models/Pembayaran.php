@@ -9,6 +9,9 @@ class Pembayaran extends Model
 {
     protected $table = 'pembayaran';
 
+    /** Metode pembayaran yang diterima klinik. */
+    public const METODE = ['tunai' => 'Tunai', 'qris' => 'QRIS'];
+
     protected $fillable = [
         'reservasi_id', 'total_bayar', 'metode_pembayaran', 'bukti_pembayaran',
         'status_pembayaran', 'diverifikasi_oleh', 'tanggal_bayar',

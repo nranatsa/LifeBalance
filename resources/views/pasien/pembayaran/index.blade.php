@@ -21,7 +21,7 @@
                         <tr>
                             <td>{{ $p->created_at->translatedFormat('d M Y H:i') }}</td>
                             <td><a href="{{ route('pasien.reservasi.show', $p->reservasi_id) }}">{{ $p->reservasi?->kode_booking }}</a><br><small class="text-muted">{{ $p->reservasi?->paket?->nama_paket }}</small></td>
-                            <td>{{ ucfirst($p->metode_pembayaran) }}</td>
+                            <td>{{ \App\Models\Pembayaran::METODE[$p->metode_pembayaran] ?? ucfirst($p->metode_pembayaran) }}</td>
                             <td>Rp {{ number_format($p->total_bayar, 0, ',', '.') }}</td>
                             <td>@include('partials.hopewell.status-badge', ['status' => $p->status_pembayaran])</td>
                         </tr>

@@ -21,7 +21,7 @@ class ReservasiAntrean extends Model
 
     protected $fillable = [
         'kode_booking', 'pasien_id', 'paket_layanan_id', 'terapis_id',
-        'tanggal_praktik', 'jam_mulai', 'jam_selesai', 'nomor_antrean', 'status_antrean',
+        'tanggal_praktik', 'jam_mulai', 'jam_selesai', 'nomor_antrean', 'status_antrean', 'keluhan',
     ];
 
     protected function casts(): array

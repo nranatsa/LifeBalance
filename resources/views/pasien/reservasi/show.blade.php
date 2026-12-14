@@ -27,6 +27,7 @@
                         <dt class="col-sm-4">Nomor Antrean</dt><dd class="col-sm-8">#{{ $reservasi->nomor_antrean }}</dd>
                         <dt class="col-sm-4">Durasi</dt><dd class="col-sm-8">{{ $reservasi->paket?->durasi_menit ?? '-' }} menit</dd>
                         <dt class="col-sm-4">Biaya</dt><dd class="col-sm-8 fw-bold">Rp {{ number_format($reservasi->paket?->harga ?? 0, 0, ',', '.') }}</dd>
+                        <dt class="col-sm-4">Keluhan</dt><dd class="col-sm-8">@if ($reservasi->keluhan){!! nl2br(e($reservasi->keluhan)) !!}@else<span class="text-muted">-</span>@endif</dd>
                     </dl>
                 </div>
             </div>
@@ -39,7 +40,7 @@
                         <div class="alert alert-success" style="border-radius:12px;">
                             Pembayaran <strong>lunas</strong>
                             @if ($bayar->tanggal_bayar) pada {{ $bayar->tanggal_bayar->translatedFormat('d M Y H:i') }}@endif
-                            ({{ ucfirst($bayar->metode_pembayaran) }}).
+                            ({{ \App\Models\Pembayaran::METODE[$bayar->metode_pembayaran] ?? ucfirst($bayar->metode_pembayaran) }}).
                         </div>
                     @elseif ($reservasi->status_antrean === 'batal')
                         <p class="text-muted mb-0">Reservasi ini dibatalkan, tidak ada tagihan.</p>

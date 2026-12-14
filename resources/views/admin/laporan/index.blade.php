@@ -27,10 +27,10 @@
 @section('content')
 @php
     $rp = fn ($n) => 'Rp '.number_format($n, 0, ',', '.');
-    $metodeLabel = ['tunai' => 'Tunai', 'transfer' => 'Transfer Bank', 'qris' => 'QRIS', 'midtrans' => 'Midtrans'];
-    $metodeIkon = ['tunai' => 'bi-cash-stack', 'transfer' => 'bi-bank', 'qris' => 'bi-qr-code', 'midtrans' => 'bi-credit-card'];
-    $metodeWarna = ['tunai' => 'c-emerald', 'transfer' => 'c-sky', 'qris' => 'c-violet', 'midtrans' => 'c-amber'];
-    $metodeHex = ['tunai' => '#10B981', 'transfer' => '#0EA5E9', 'qris' => '#8B5CF6', 'midtrans' => '#F59E0B'];
+    $metodeLabel = \App\Models\Pembayaran::METODE;
+    $metodeIkon = ['tunai' => 'bi-cash-stack', 'qris' => 'bi-qr-code'];
+    $metodeWarna = ['tunai' => 'c-emerald', 'qris' => 'c-violet'];
+    $metodeHex = ['tunai' => '#10B981', 'qris' => '#8B5CF6'];
     $paletWarna = ['c-emerald', 'c-sky', 'c-violet', 'c-amber', 'c-rose', 'c-teal', 'c-indigo'];
 
     // preset periode + penanda chip aktif
@@ -137,14 +137,11 @@
                     Per Metode Pembayaran
                 </h5>
             </div>
-            @if ($perMetode->isEmpty())
-                <div class="lb-empty c-sky">
-                    <div class="lb-empty-icon"><i class="bi bi-credit-card-2-front"></i></div>
-                    <div class="lb-empty-title">Tidak ada data</div>
-                    <p>Belum ada transaksi pada periode ini.</p>
-                </div>
+            @if ($ringkasan['jumlah'] === 0)
+                <p class="text-muted small mb-2">Belum ada transaksi pada periode ini.</p>
             @else
                 <div id="grafik-metode" class="mb-2"></div>
+            @endif
                 @foreach ($perMetode as $m)
                     @php $kode = $m->metode_pembayaran; @endphp
                     <div class="lb-legend-row {{ $metodeWarna[$kode] ?? 'c-indigo' }}">
@@ -157,7 +154,6 @@
                         <span class="fw-bold text-end" style="min-width: 110px">{{ $rp($m->total) }}</span>
                     </div>
                 @endforeach
-            @endif
         </div>
     </div>
     <div class="col-lg-7">
@@ -167,15 +163,13 @@
                     <span class="lb-dot-icon"><i class="bi bi-box-seam"></i></span>
                     Per Paket Layanan
                 </h5>
-                @if ($perPaket->isNotEmpty())
-                    <span class="lb-panel-sub">{{ $perPaket->count() }} paket terjual</span>
-                @endif
+                <span class="lb-panel-sub">{{ $perPaket->where('jumlah', '>', 0)->count() }} dari {{ $perPaket->count() }} paket terjual</span>
             </div>
             @forelse ($perPaket as $p)
                 @php $porsi = $ringkasan['total'] > 0 ? $p->total / $ringkasan['total'] * 100 : 0; @endphp
                 <div class="lb-bar-row {{ $paletWarna[$loop->index % count($paletWarna)] }}">
                     <div class="lb-bar-top">
-                        <span class="lb-bar-name"><span class="lb-legend-dot d-inline-block me-2 align-middle"></span>{{ $p->nama_paket }}</span>
+                        <span class="lb-bar-name"><span class="lb-legend-dot d-inline-block me-2 align-middle"></span>{{ $p->nama_paket }}@unless ($p->status_publish) <span class="badge rounded-pill text-bg-light fw-normal ms-1">Draft</span>@endunless</span>
                         <span class="lb-bar-meta">{{ $p->jumlah }} trx · <strong class="text-dark">{{ $rp($p->total) }}</strong> · {{ number_format($porsi, 1, ',', '.') }}%</span>
                     </div>
                     <div class="lb-bar"><span style="width: {{ $porsi }}%"></span></div>
@@ -184,7 +178,7 @@
                 <div class="lb-empty c-violet">
                     <div class="lb-empty-icon"><i class="bi bi-box2"></i></div>
                     <div class="lb-empty-title">Tidak ada data</div>
-                    <p>Belum ada paket yang terbayar pada periode ini.</p>
+                    <p>Belum ada paket layanan. Tambahkan di menu Paket Layanan.</p>
                 </div>
             @endforelse
         </div>
@@ -290,7 +284,7 @@
             tooltip: { y: { formatter: rupiah } }
         }).render();
 
-        @if ($perMetode->isNotEmpty())
+        @if ($ringkasan['jumlah'] > 0)
         new ApexCharts(document.getElementById('grafik-metode'), {
             chart: { type: 'donut', height: 230, fontFamily: 'inherit' },
             series: @json($perMetode->map(fn ($m) => (float) $m->total)->values()),

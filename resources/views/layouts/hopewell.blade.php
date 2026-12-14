@@ -23,6 +23,13 @@
 
     @include('partials.hopewell.footer')
 
+    @php($wa = config('services.whatsapp'))
+    <a href="https://wa.me/{{ preg_replace('/\D/', '', $wa['nomor']) }}?text={{ rawurlencode($wa['pesan']) }}"
+       class="wa-float" target="_blank" rel="noopener" aria-label="Chat WhatsApp Life Balance">
+        <i class="bi bi-whatsapp"></i>
+        <span class="wa-float-label">Chat via WhatsApp</span>
+    </a>
+
     <div id="scrollTop" role="button" aria-label="Kembali ke atas" tabindex="0">
         <svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="23"></circle><circle class="progress" cx="26" cy="26" r="23"></circle></svg>
         <i class="bi bi-arrow-up"></i>

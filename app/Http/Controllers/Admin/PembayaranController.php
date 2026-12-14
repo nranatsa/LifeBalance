@@ -8,6 +8,7 @@ use App\Models\ReservasiAntrean;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 /**
@@ -46,7 +47,7 @@ class PembayaranController extends Controller
     {
         $data = $request->validate([
             'reservasi_id' => ['required', 'integer', 'exists:reservasi_antrean,id'],
-            'metode_pembayaran' => ['required', 'in:transfer,tunai,qris'],
+            'metode_pembayaran' => ['required', 'in:'.implode(',', array_keys(Pembayaran::METODE))],
             'total_bayar' => ['required', 'numeric', 'min:0'],
             'bukti_pembayaran' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:4096'],
         ]);
@@ -85,6 +86,55 @@ class PembayaranController extends Controller
         $pembayaran->load(['reservasi.pasien.user', 'reservasi.paket', 'reservasi.terapis.user', 'verifikator']);
 
         return view('admin.pembayaran.show', compact('pembayaran'));
+    }
+
+    public function edit(Pembayaran $pembayaran): View
+    {
+        $pembayaran->load(['reservasi.pasien.user', 'reservasi.paket', 'reservasi.terapis.user', 'verifikator']);
+
+        return view('admin.pembayaran.edit', compact('pembayaran'));
+    }
+
+    /** Memperbaiki data pembayaran yang sudah dicatat (metode, nominal, tanggal, status, bukti). */
+    public function update(Request $request, Pembayaran $pembayaran): RedirectResponse
+    {
+        $data = $request->validate([
+            'metode_pembayaran' => ['required', 'in:'.implode(',', array_keys(Pembayaran::METODE))],
+            'total_bayar' => ['required', 'numeric', 'min:0'],
+            'tanggal_bayar' => ['required', 'date', 'before_or_equal:now'],
+            'status_pembayaran' => ['required', 'in:lunas,ditolak'],
+            'bukti_pembayaran' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:4096'],
+            'hapus_bukti' => ['nullable', 'boolean'],
+        ], [
+            'tanggal_bayar.before_or_equal' => 'Tanggal bayar tidak boleh di masa depan.',
+        ]);
+
+        // satu reservasi hanya boleh punya satu pembayaran lunas
+        if ($data['status_pembayaran'] === 'lunas' && Pembayaran::where('reservasi_id', $pembayaran->reservasi_id)
+            ->where('status_pembayaran', 'lunas')->whereKeyNot($pembayaran->id)->exists()) {
+            return back()->withInput()->with('error', 'Reservasi ini sudah punya pembayaran lunas lain. Batalkan pembayaran tersebut terlebih dahulu.');
+        }
+
+        $bukti = $pembayaran->bukti_pembayaran;
+        if ($request->hasFile('bukti_pembayaran') || $request->boolean('hapus_bukti')) {
+            if ($bukti) {
+                Storage::disk('public')->delete($bukti);
+            }
+            $bukti = $request->hasFile('bukti_pembayaran')
+                ? $request->file('bukti_pembayaran')->store('bukti-pembayaran', 'public')
+                : null;
+        }
+
+        $pembayaran->update([
+            'metode_pembayaran' => $data['metode_pembayaran'],
+            'total_bayar' => $data['total_bayar'],
+            'tanggal_bayar' => $data['tanggal_bayar'],
+            'status_pembayaran' => $data['status_pembayaran'],
+            'bukti_pembayaran' => $bukti,
+            'diverifikasi_oleh' => $request->user()->id,
+        ]);
+
+        return redirect()->route('admin.pembayaran.show', $pembayaran)->with('success', 'Data pembayaran berhasil diperbarui.');
     }
 
     /** Membatalkan pembayaran yang salah catat. Reservasi kembali tercatat belum dibayar. */

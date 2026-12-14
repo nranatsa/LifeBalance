@@ -29,7 +29,6 @@
                         <div class="mb-3">
                             <label class="form-label fw-semibold">Metode Pembayaran</label>
                             <select name="metode_pembayaran" id="metode" class="form-select" required>
-                                <option value="transfer" @selected(old('metode_pembayaran') === 'transfer')>Transfer Bank</option>
                                 <option value="qris" @selected(old('metode_pembayaran') === 'qris')>QRIS</option>
                                 <option value="tunai" @selected(old('metode_pembayaran') === 'tunai')>Tunai di Klinik</option>
                             </select>

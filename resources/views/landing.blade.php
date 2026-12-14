@@ -30,12 +30,28 @@
 
             <div class="col-lg-6" data-aos="fade-left" data-aos-delay="120">
                 <div class="hero-media">
-                    <div class="hero-media-frame">
-                        <div class="d-flex flex-column align-items-center justify-content-center h-100 text-center p-4"
-                             style="background:linear-gradient(145deg,var(--clr-primary-light),#fff 60%,var(--clr-secondary-light));">
-                            <i class="bi bi-heart-pulse" style="font-size:6rem;color:var(--clr-primary);"></i>
-                            <div class="font-display fw-bold fs-4 mt-3">Terapi yang tertata</div>
-                            <div class="text-muted">Dari pilih paket sampai bertemu terapis</div>
+                    <div class="hero-media-frame hero-slider" id="hero-slider">
+                        <div class="hero-slide-stage">
+                            @foreach ($slides as $i => $slide)
+                                <figure class="hero-slide {{ $i === 0 ? 'is-active' : '' }}" data-label="{{ $slide['label'] }}">
+                                    <img src="{{ $slide['src'] }}" alt="{{ $slide['label'] }}" @if ($i > 0) loading="lazy" @endif>
+                                </figure>
+                            @endforeach
+                            <span class="hero-slide-chip"><i class="bi bi-heart-pulse"></i> <span id="hero-slide-label">{{ $slides[0]['label'] ?? 'Life Balance' }}</span></span>
+                        </div>
+
+                        <div class="hero-slide-caption">
+                            <div>
+                                <div class="font-display fw-bold fs-5">Terapi yang tertata</div>
+                                <div class="hero-slide-sub">Dari pilih paket sampai bertemu terapis</div>
+                            </div>
+                            @if (count($slides) > 1)
+                                <div class="hero-slide-dots" role="tablist" aria-label="Pilih gambar">
+                                    @foreach ($slides as $i => $slide)
+                                        <button type="button" class="{{ $i === 0 ? 'is-active' : '' }}" data-slide="{{ $i }}" aria-label="Gambar {{ $i + 1 }}: {{ $slide['label'] }}"></button>
+                                    @endforeach
+                                </div>
+                            @endif
                         </div>
                     </div>
                     <div class="float-card float-card-1">
@@ -181,3 +197,74 @@
 </section>
 
 @endsection
+
+@push('styles')
+<style>
+    /* ---------- Slideshow hero ---------- */
+    .hero-media { max-width: 580px; margin-left: auto; margin-right: auto; }
+    .hero-slider { aspect-ratio: auto; overflow: hidden; background: #fff; padding: 12px;
+        box-shadow: 0 30px 60px -25px rgba(22, 101, 52, .45); }
+    .hero-slide-stage { position: relative; aspect-ratio: 16 / 11; border-radius: 22px; overflow: hidden; background: var(--clr-primary-light); }
+    .hero-slide { position: absolute; inset: 0; margin: 0; opacity: 0; transition: opacity 1.2s ease; }
+    .hero-slide.is-active { opacity: 1; z-index: 1; }
+    .hero-slide img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.08); }
+    .hero-slide.is-active img { animation: heroZoom 7s ease-out forwards; }
+    @keyframes heroZoom { from { transform: scale(1.08); } to { transform: scale(1); } }
+    .hero-slide-chip { position: absolute; top: 14px; right: 14px; z-index: 3;
+        display: inline-flex; align-items: center; gap: .4rem; padding: .4rem .85rem; border-radius: 999px;
+        background: rgba(255,255,255,.92); backdrop-filter: blur(8px); font-weight: 600; font-size: .82rem; color: var(--clr-primary-dark);
+        box-shadow: 0 8px 20px rgba(0,0,0,.12); transition: opacity .4s ease; }
+    .hero-slide-chip.is-changing { opacity: 0; }
+    .hero-slide-caption { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+        padding: 1rem .9rem .4rem; }
+    .hero-slide-sub { color: var(--clr-text-muted); font-size: .92rem; }
+    .hero-slide-dots { display: flex; gap: .4rem; }
+    .hero-slide-dots button { width: 9px; height: 9px; padding: 0; border: 0; border-radius: 999px; background: #CBD5E1; transition: all .35s ease; cursor: pointer; }
+    .hero-slide-dots button.is-active { width: 28px; background: var(--clr-primary); }
+    .hero-media .float-card { z-index: 5; }
+    .hero-media .float-card-1 { top: -22px; left: -40px; }
+    .hero-media .float-card-2 { bottom: 70px; right: -36px; }
+    @media (max-width: 991px) { .hero-media .float-card-1 { left: -8px; } .hero-media .float-card-2 { right: -8px; } }
+    @media (max-width: 575px) { .hero-media .float-card { display: none; } }
+    @media (prefers-reduced-motion: reduce) {
+        .hero-slide, .hero-slide-chip { transition: none; }
+        .hero-slide.is-active img { animation: none; transform: none; }
+    }
+</style>
+@endpush
+
+@push('scripts')
+<script>
+(function () {
+    var root = document.getElementById('hero-slider');
+    if (!root) return;
+    var slides = root.querySelectorAll('.hero-slide');
+    var dots = root.querySelectorAll('.hero-slide-dots button');
+    var chip = document.querySelector('.hero-slide-chip');
+    var label = document.getElementById('hero-slide-label');
+    if (slides.length < 2) return;
+
+    var aktif = 0, timer = null, JEDA = 4500;
+
+    function tampil(n) {
+        slides[aktif].classList.remove('is-active');
+        if (dots[aktif]) dots[aktif].classList.remove('is-active');
+        aktif = (n + slides.length) % slides.length;
+        slides[aktif].classList.add('is-active');
+        if (dots[aktif]) dots[aktif].classList.add('is-active');
+        chip.classList.add('is-changing');
+        setTimeout(function () { label.textContent = slides[aktif].dataset.label; chip.classList.remove('is-changing'); }, 400);
+    }
+    function mulai() { berhenti(); timer = setInterval(function () { tampil(aktif + 1); }, JEDA); }
+    function berhenti() { if (timer) clearInterval(timer); timer = null; }
+
+    dots.forEach(function (d) {
+        d.addEventListener('click', function () { tampil(parseInt(d.dataset.slide, 10)); mulai(); });
+    });
+    root.addEventListener('mouseenter', berhenti);
+    root.addEventListener('mouseleave', mulai);
+    document.addEventListener('visibilitychange', function () { document.hidden ? berhenti() : mulai(); });
+    mulai();
+})();
+</script>
+@endpush

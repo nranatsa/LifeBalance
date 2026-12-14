@@ -62,6 +62,18 @@
                                 <div class="col-md-6">
                                     <input type="text" id="kalender" class="d-none" aria-label="Kalender">
                                     <p class="small text-muted mt-2 mb-0">Tanggal yang abu-abu tidak ada praktik. Reservasi bisa dibuat sampai {{ $maxHari }} hari ke depan.</p>
+
+                                    <div class="mt-4">
+                                        <label class="form-label fw-semibold" for="keluhan">Keluhan <span class="text-danger">*</span></label>
+                                        <textarea name="keluhan" id="keluhan" rows="4" maxlength="1000" required
+                                                  class="form-control @error('keluhan') is-invalid @enderror"
+                                                  placeholder="Contoh: nyeri punggung bawah sejak 2 minggu, terasa saat duduk lama.">{{ old('keluhan') }}</textarea>
+                                        @error('keluhan')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @else
+                                            <div class="form-text">Ceritakan singkat keluhan Anda agar terapis bisa mempersiapkan sesi.</div>
+                                        @enderror
+                                    </div>
                                 </div>
 
                                 <div class="col-md-6">

@@ -59,10 +59,6 @@ class DemoDataSeeder extends Seeder
                 'Terapi tumbuh kembang anak dengan pendekatan bermain untuk melatih motorik kasar dan halus.'],
             ['Rehabilitasi Cedera Olahraga', 'cedera-olahraga', 75, 250000,
                 'Pemulihan cedera otot, sendi, dan ligamen agar Anda bisa kembali berolahraga dengan aman.'],
-            ['Terapi Postur & Tulang Belakang', 'postur-tulang', 60, 220000,
-                'Koreksi postur dan penanganan nyeri leher, punggung, serta pinggang akibat aktivitas sehari-hari.'],
-            ['Terapi Mobilitas Lansia', 'mobilitas-lansia', 60, 200000,
-                'Latihan keseimbangan, kekuatan, dan kelenturan untuk menjaga kemandirian gerak lansia.'],
         ];
 
         $hasil = [];
@@ -159,11 +155,21 @@ class DemoDataSeeder extends Seeder
     {
         mt_srand(2026);
         $admin = User::where('role', 'admin')->first();
-        $metode = ['tunai', 'transfer', 'qris', 'tunai', 'transfer', 'qris', 'midtrans'];
+        $metode = ['tunai', 'qris'];
         $nomor = []; // [terapis_id|tanggal] => nomor terakhir
         $jamTerakhir = [];
 
-        $buat = function (Carbon $tanggal, string $status) use (&$nomor, &$jamTerakhir, $paket, $terapis, $pasien) {
+        $daftarKeluhan = [
+            'Nyeri punggung bawah sejak dua minggu, terasa saat duduk lama.',
+            'Leher kaku dan pegal setelah bekerja di depan laptop.',
+            'Lutut kanan nyeri saat naik turun tangga setelah bermain futsal.',
+            'Bahu kiri sulit diangkat ke atas sejak bangun tidur.',
+            'Badan terasa lelah dan otot tegang, ingin relaksasi.',
+            'Pergelangan kaki terkilir saat lari pagi, masih bengkak.',
+            'Sering pusing dan sulit tidur karena stres pekerjaan.',
+        ];
+
+        $buat = function (Carbon $tanggal, string $status) use (&$nomor, &$jamTerakhir, $paket, $terapis, $pasien, $daftarKeluhan) {
             $t = $terapis[mt_rand(0, count($terapis) - 1)];
             $p = $paket[mt_rand(0, count($paket) - 1)];
             $kunci = $t->id.'|'.$tanggal->toDateString();
@@ -185,6 +191,7 @@ class DemoDataSeeder extends Seeder
                 'jam_selesai' => sprintf('%02d:%02d', intdiv($mulai + $p->durasi_menit, 60), ($mulai + $p->durasi_menit) % 60),
                 'nomor_antrean' => $nomor[$kunci],
                 'status_antrean' => $status,
+                'keluhan' => $daftarKeluhan[mt_rand(0, count($daftarKeluhan) - 1)],
             ]);
         };
 

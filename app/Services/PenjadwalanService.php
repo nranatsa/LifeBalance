@@ -170,9 +170,9 @@ class PenjadwalanService
      *
      * @throws RuntimeException bila tidak ada terapis yang bisa melayani
      */
-    public function buatReservasi(Pasien $pasien, PaketLayanan $paket, Carbon $tanggal, ?int $terapisId = null): ReservasiAntrean
+    public function buatReservasi(Pasien $pasien, PaketLayanan $paket, Carbon $tanggal, ?int $terapisId = null, ?string $keluhan = null): ReservasiAntrean
     {
-        return DB::transaction(function () use ($pasien, $paket, $tanggal, $terapisId) {
+        return DB::transaction(function () use ($pasien, $paket, $tanggal, $terapisId, $keluhan) {
             // Cegah dua sesi bertabrakan: semua permintaan untuk terapis & pasien yang sama diantrekan di sini,
             // sehingga pengecekan bentrok di bawah selalu melihat reservasi terbaru.
             $this->kunciBaris($pasien, $tanggal);
@@ -205,6 +205,7 @@ class PenjadwalanService
                 'jam_selesai' => $slot['jam_selesai'],
                 'nomor_antrean' => $nomor + 1,
                 'status_antrean' => 'terjadwal',
+                'keluhan' => $keluhan,
             ]);
         });
     }

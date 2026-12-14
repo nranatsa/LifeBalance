@@ -101,6 +101,10 @@ class ReservasiController extends Controller
             'paket_layanan_id' => ['required', 'integer'],
             'tanggal' => ['required', 'date_format:Y-m-d'],
             'terapis_id' => ['required', 'integer'],
+            'keluhan' => ['required', 'string', 'min:5', 'max:1000'],
+        ], [
+            'keluhan.required' => 'Mohon tuliskan keluhan Anda agar terapis bisa bersiap.',
+            'keluhan.min' => 'Keluhan minimal :min karakter.',
         ]);
 
         $paket = PaketLayanan::published()->find($data['paket_layanan_id']);
@@ -116,7 +120,7 @@ class ReservasiController extends Controller
         }
 
         try {
-            $reservasi = $this->penjadwalan->buatReservasi($request->user()->pasien, $paket, $tanggal, (int) $data['terapis_id']);
+            $reservasi = $this->penjadwalan->buatReservasi($request->user()->pasien, $paket, $tanggal, (int) $data['terapis_id'], trim($data['keluhan']));
         } catch (RuntimeException $e) {
             return back()->withInput()->with('error', $e->getMessage());
         }

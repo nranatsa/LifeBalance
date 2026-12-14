@@ -44,6 +44,8 @@ Route::middleware(['checkislogin', 'checkrole:admin'])->prefix('admin')->name('a
     Route::get('pembayaran/create', [Admin\PembayaranController::class, 'create'])->name('pembayaran.create');
     Route::post('pembayaran', [Admin\PembayaranController::class, 'store'])->name('pembayaran.store');
     Route::get('pembayaran/{pembayaran}', [Admin\PembayaranController::class, 'show'])->name('pembayaran.show');
+    Route::get('pembayaran/{pembayaran}/edit', [Admin\PembayaranController::class, 'edit'])->name('pembayaran.edit');
+    Route::put('pembayaran/{pembayaran}', [Admin\PembayaranController::class, 'update'])->name('pembayaran.update');
     Route::patch('pembayaran/{pembayaran}/batalkan', [Admin\PembayaranController::class, 'batalkan'])->name('pembayaran.batalkan');
 
     Route::get('laporan-keuangan', [Admin\LaporanKeuanganController::class, 'index'])->name('laporan.index');

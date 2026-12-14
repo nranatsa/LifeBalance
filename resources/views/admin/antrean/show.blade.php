@@ -14,6 +14,8 @@
                 <dt class="col-sm-4">Paket</dt><dd class="col-sm-8">{{ $reservasi->paket?->nama_paket ?? '-' }} ({{ $reservasi->paket?->durasi_menit ?? '-' }} menit)</dd>
                 <dt class="col-sm-4">Terapis</dt><dd class="col-sm-8">{{ $reservasi->terapis?->user?->nama_lengkap ?? '-' }}</dd>
                 <dt class="col-sm-4">Jadwal</dt><dd class="col-sm-8">{{ $reservasi->tanggal_praktik->translatedFormat('l, d F Y') }}, {{ $reservasi->jam }}</dd>
+                <dt class="col-sm-4">Keluhan</dt>
+                <dd class="col-sm-8">@if ($reservasi->keluhan)<div class="p-2 rounded-3" style="background:#FFF8E6;border-left:3px solid #F59E0B;">{!! nl2br(e($reservasi->keluhan)) !!}</div>@else<span class="text-muted">Tidak diisi</span>@endif</dd>
                 <dt class="col-sm-4">Status</dt><dd class="col-sm-8">@include('partials.spark.status-badge', ['status' => $reservasi->status_antrean])</dd>
                 <dt class="col-sm-4">Pembayaran</dt>
                 <dd class="col-sm-8">

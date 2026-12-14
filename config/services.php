@@ -35,4 +35,10 @@ return [
         ],
     ],
 
+    // Tombol WhatsApp di halaman publik & pasien. Format nomor: kode negara tanpa '+' / '0', contoh 6281234567890
+    'whatsapp' => [
+        'nomor' => env('WHATSAPP_NUMBER', '6281234567890'),
+        'pesan' => env('WHATSAPP_MESSAGE', 'Halo Life Balance, saya ingin bertanya tentang layanan terapi.'),
+    ],
+
 ];

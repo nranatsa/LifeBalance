@@ -27,6 +27,17 @@
     /* tampilan penuh mengikuti lebar layar */
     .container{max-width:100%;padding-left:clamp(1rem,4vw,4.5rem);padding-right:clamp(1rem,4vw,4.5rem)}
 
+    /* tombol WhatsApp melayang */
+    .wa-float{position:fixed;right:26px;bottom:92px;z-index:950;display:flex;align-items:center;gap:.6rem;height:56px;padding:0 16px;border-radius:999px;background:#25D366;color:#fff;text-decoration:none;font-weight:700;box-shadow:0 12px 28px -8px rgba(37,211,102,.7);transition:transform .25s ease,box-shadow .25s ease}
+    .wa-float i{font-size:1.6rem;line-height:1}
+    .wa-float:hover{color:#fff;transform:translateY(-3px);box-shadow:0 16px 32px -8px rgba(37,211,102,.85)}
+    .wa-float::before{content:"";position:absolute;inset:0;border-radius:inherit;background:#25D366;z-index:-1;animation:waPulse 2.2s ease-out infinite}
+    .wa-float-label{font-size:.9rem;white-space:nowrap}
+    @keyframes waPulse{0%{transform:scale(1);opacity:.55}100%{transform:scale(1.35);opacity:0}}
+    @media (max-width:1399px){.wa-float{width:56px;padding:0;justify-content:center}.wa-float-label{display:none}}
+    @media (max-width:575px){.wa-float{right:18px;bottom:84px}}
+    @media (prefers-reduced-motion:reduce){.wa-float::before{animation:none}}
+
     /* paginasi */
     .pagination{gap:.35rem;flex-wrap:wrap;margin:0}
     .pagination .page-link{border-radius:10px!important;border:1px solid #e2e8f0;color:#16a34a;font-weight:600;min-width:40px;text-align:center;box-shadow:none}

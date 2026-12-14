@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\PaketLayanan;
 use App\Models\Pembayaran;
 use App\Models\ReservasiAntrean;
 use Carbon\Carbon;
@@ -36,19 +37,34 @@ class LaporanKeuanganController extends Controller
             'rata_rata' => $jumlah ? $total / $jumlah : 0,
         ];
 
-        $perMetode = $dasar()
+        // selalu tampilkan semua metode yang diterima klinik (Tunai & QRIS), walau 0 transaksi
+        $hitungMetode = $dasar()
             ->selectRaw('metode_pembayaran, COUNT(*) as jumlah, SUM(total_bayar) as total')
             ->groupBy('metode_pembayaran')
-            ->orderByDesc('total')
-            ->get();
+            ->get()
+            ->keyBy('metode_pembayaran');
+        $perMetode = collect(Pembayaran::METODE)->map(fn ($label, $kode) => (object) [
+            'metode_pembayaran' => $kode,
+            'jumlah' => (int) ($hitungMetode[$kode]->jumlah ?? 0),
+            'total' => (float) ($hitungMetode[$kode]->total ?? 0),
+        ])->values();
 
-        $perPaket = $dasar()
+        // mengikuti tabel paket layanan: semua paket tampil, termasuk yang belum ada transaksi
+        $hitungPaket = $dasar()
             ->join('reservasi_antrean as r', 'r.id', '=', 'pembayaran.reservasi_id')
-            ->join('paket_layanan as p', 'p.id', '=', 'r.paket_layanan_id')
-            ->selectRaw('p.nama_paket, COUNT(*) as jumlah, SUM(pembayaran.total_bayar) as total')
-            ->groupBy('p.id', 'p.nama_paket')
-            ->orderByDesc('total')
-            ->get();
+            ->selectRaw('r.paket_layanan_id, COUNT(*) as jumlah, SUM(pembayaran.total_bayar) as total')
+            ->groupBy('r.paket_layanan_id')
+            ->get()
+            ->keyBy('paket_layanan_id');
+        $perPaket = PaketLayanan::orderBy('nama_paket')->get(['id', 'nama_paket', 'status_publish'])
+            ->map(fn ($p) => (object) [
+                'nama_paket' => $p->nama_paket,
+                'status_publish' => $p->status_publish,
+                'jumlah' => (int) ($hitungPaket[$p->id]->jumlah ?? 0),
+                'total' => (float) ($hitungPaket[$p->id]->total ?? 0),
+            ])
+            ->sortByDesc('total')
+            ->values();
 
         // grafik harian; hari tanpa transaksi diisi 0 supaya sumbu waktu utuh
         $harian = $dasar()
@@ -111,7 +127,7 @@ class LaporanKeuanganController extends Controller
                             $p->reservasi->kode_booking,
                             $p->reservasi->pasien->user->nama_lengkap,
                             $p->reservasi->paket->nama_paket,
-                            ucfirst($p->metode_pembayaran),
+                            Pembayaran::METODE[$p->metode_pembayaran] ?? ucfirst($p->metode_pembayaran),
                             (int) $p->total_bayar,
                             $p->verifikator->nama_lengkap ?? '',
                         ], ';');

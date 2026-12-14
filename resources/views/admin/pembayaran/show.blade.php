@@ -3,6 +3,9 @@
 @section('title', 'Detail Pembayaran')
 @section('page_title', 'Detail Pembayaran')
 @section('page_subtitle', $pembayaran->reservasi?->kode_booking ?? '')
+@section('page_actions')
+    <a href="{{ route('admin.pembayaran.edit', $pembayaran) }}" class="btn-custom btn-custom-primary"><i class="bi bi-pencil"></i> Edit Pembayaran</a>
+@endsection
 
 @section('content')
 @php($r = $pembayaran->reservasi)
@@ -16,7 +19,7 @@
                 <dt class="col-sm-4">Jadwal</dt>
                 <dd class="col-sm-8">{{ $r?->exists ? $r->tanggal_praktik->translatedFormat('l, d F Y').', '.$r->jam : '-' }}</dd>
                 <dt class="col-sm-4">Terapis</dt><dd class="col-sm-8">{{ $r?->terapis?->user?->nama_lengkap ?? '-' }}</dd>
-                <dt class="col-sm-4">Metode</dt><dd class="col-sm-8">{{ ucfirst($pembayaran->metode_pembayaran) }}</dd>
+                <dt class="col-sm-4">Metode</dt><dd class="col-sm-8">{{ \App\Models\Pembayaran::METODE[$pembayaran->metode_pembayaran] ?? ucfirst($pembayaran->metode_pembayaran) }}</dd>
                 <dt class="col-sm-4">Total</dt><dd class="col-sm-8 fw-bold">Rp {{ number_format($pembayaran->total_bayar, 0, ',', '.') }}</dd>
                 <dt class="col-sm-4">Status</dt><dd class="col-sm-8">@include('partials.spark.status-badge', ['status' => $pembayaran->status_pembayaran])</dd>
                 <dt class="col-sm-4">Dicatat oleh</dt><dd class="col-sm-8">{{ $pembayaran->verifikator?->nama_lengkap ?? '-' }}</dd>

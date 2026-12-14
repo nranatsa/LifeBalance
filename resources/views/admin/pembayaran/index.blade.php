@@ -33,10 +33,13 @@
                     <td class="table-order-id">{{ $p->reservasi?->kode_booking ?? '-' }}</td>
                     <td>{{ $p->reservasi?->pasien?->user?->nama_lengkap ?? '-' }}</td>
                     <td>{{ $p->reservasi?->paket?->nama_paket ?? '-' }}</td>
-                    <td>{{ ucfirst($p->metode_pembayaran) }}</td>
+                    <td>{{ \App\Models\Pembayaran::METODE[$p->metode_pembayaran] ?? ucfirst($p->metode_pembayaran) }}</td>
                     <td class="table-amount">Rp {{ number_format($p->total_bayar, 0, ',', '.') }}</td>
                     <td>@include('partials.spark.status-badge', ['status' => $p->status_pembayaran])</td>
-                    <td class="text-center"><a href="{{ route('admin.pembayaran.show', $p) }}" class="table-btn-action" title="Detail"><i class="bi bi-eye"></i></a></td>
+                    <td class="text-center text-nowrap">
+                        <a href="{{ route('admin.pembayaran.show', $p) }}" class="table-btn-action" title="Detail"><i class="bi bi-eye"></i></a>
+                        <a href="{{ route('admin.pembayaran.edit', $p) }}" class="table-btn-action" title="Edit"><i class="bi bi-pencil"></i></a>
+                    </td>
                 </tr>
             @empty
                 <tr><td colspan="8" class="text-center text-muted py-4">Belum ada pembayaran tercatat.</td></tr>

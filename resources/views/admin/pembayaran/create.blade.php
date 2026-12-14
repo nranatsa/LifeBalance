@@ -28,7 +28,7 @@
             <div class="col-md-4">
                 <label class="form-label-custom" for="metode_pembayaran">Metode</label>
                 <select name="metode_pembayaran" id="metode_pembayaran" class="form-select-custom" required>
-                    @foreach (['tunai' => 'Tunai', 'transfer' => 'Transfer Bank', 'qris' => 'QRIS'] as $v => $l)
+                    @foreach (\App\Models\Pembayaran::METODE as $v => $l)
                         <option value="{{ $v }}" @selected(old('metode_pembayaran') === $v)>{{ $l }}</option>
                     @endforeach
                 </select>
