@@ -23,7 +23,10 @@ class JadwalPraktikController extends Controller
 
         $hari = JadwalPraktikTerapis::HARI;
 
-        return view('admin.jadwal.index', compact('terapis', 'hari'));
+        // terapis yang sedang ditampilkan (?terapis=id); kosong / tidak valid = semua terapis
+        $dipilih = $terapis->firstWhere('id', $request->integer('terapis'))?->id;
+
+        return view('admin.jadwal.index', compact('terapis', 'hari', 'dipilih'));
     }
 
     public function store(Request $request): RedirectResponse

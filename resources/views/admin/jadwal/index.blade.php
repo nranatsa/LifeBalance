@@ -12,10 +12,10 @@
         @csrf
         <div class="col-md-3">
             <label class="form-label-custom">Terapis</label>
-            <select name="terapis_id" class="form-select-custom" required>
+            <select name="terapis_id" id="tambah-terapis" class="form-select-custom" required>
                 <option value="">Pilih terapis</option>
                 @foreach ($terapis as $t)
-                    <option value="{{ $t->id }}" @selected(old('terapis_id') == $t->id)>{{ $t->user->nama_lengkap }}</option>
+                    <option value="{{ $t->id }}" @selected(old('terapis_id', $dipilih) == $t->id)>{{ $t->user->nama_lengkap }}</option>
                 @endforeach
             </select>
         </div>
@@ -45,10 +45,34 @@
     </form>
 </div>
 
+{{-- Filter terapis --}}
+@if ($terapis->count() > 1)
+<nav class="jadwal-filter mb-4" aria-label="Tampilkan jadwal terapis">
+    <span class="jadwal-filter-label"><i class="bi bi-funnel"></i> Tampilkan:</span>
+    <a href="{{ route('admin.jadwal.index') }}" data-filter-terapis="" class="jadwal-pill {{ $dipilih ? '' : 'active' }}" @if (! $dipilih) aria-current="true" @endif>
+        Semua terapis <span class="jadwal-pill-count">{{ $terapis->count() }}</span>
+    </a>
+    @foreach ($terapis as $t)
+        <a href="{{ route('admin.jadwal.index', ['terapis' => $t->id]) }}" data-filter-terapis="{{ $t->id }}"
+           class="jadwal-pill {{ $dipilih === $t->id ? 'active' : '' }}" @if ($dipilih === $t->id) aria-current="true" @endif>
+            <img src="{{ $t->user->avatar_url }}" alt="" class="jadwal-pill-avatar">
+            {{ $t->user->nama_lengkap }}
+            <span class="jadwal-pill-count" title="Jumlah hari praktik">{{ $t->jadwalPraktik->pluck('hari')->unique()->count() }} hari</span>
+        </a>
+    @endforeach
+</nav>
+@endif
+
 {{-- Daftar per terapis --}}
 @forelse ($terapis as $t)
-    <div class="card border-light shadow-sm p-4 mb-4">
-        <h5 class="card-title mb-3">{{ $t->user->nama_lengkap }} <small class="text-muted fw-normal">{{ $t->spesialisasi }}</small></h5>
+    <div class="card border-light shadow-sm p-4 mb-4 {{ $dipilih && $dipilih !== $t->id ? 'd-none' : '' }}" data-jadwal-terapis="{{ $t->id }}">
+        <div class="d-flex align-items-center gap-3 mb-3">
+            <img src="{{ $t->user->avatar_url }}" alt="" style="width: 44px; height: 44px; border-radius: 12px; object-fit: cover;">
+            <div>
+                <h5 class="card-title mb-0">{{ $t->user->nama_lengkap }}</h5>
+                <small class="text-muted">{{ $t->spesialisasi ?: 'Terapis' }} · {{ $t->jadwalPraktik->count() }} jam praktik</small>
+            </div>
+        </div>
         <div class="table-responsive">
             <table class="table-custom">
                 <thead><tr><th>Hari</th><th>Mulai</th><th>Selesai</th><th>Kuota Harian</th><th class="text-center">Aksi</th></tr></thead>
@@ -95,3 +119,51 @@
     </div>
 @endforelse
 @endsection
+
+@push('styles')
+<style>
+    .jadwal-filter { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+    .jadwal-filter-label { font-size: .85rem; font-weight: 600; color: var(--text-muted-green); margin-right: .25rem; }
+    .jadwal-pill {
+        display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; padding: .35rem .9rem .35rem .45rem;
+        border-radius: 999px; background: #fff; border: 1px solid var(--border-light);
+        font-size: .88rem; font-weight: 600; color: var(--text-main); text-decoration: none; transition: all .15s ease;
+    }
+    .jadwal-pill:first-of-type { padding-left: .9rem; }
+    .jadwal-pill:hover { border-color: var(--brand-forest-medium); color: var(--brand-forest-dark); }
+    .jadwal-pill.active { background: var(--brand-forest-dark); border-color: var(--brand-forest-dark); color: #fff; }
+    .jadwal-pill-avatar { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; }
+    .jadwal-pill-count { font-size: .75rem; font-weight: 700; padding: .1rem .5rem; border-radius: 999px; background: #EEF2F1; color: var(--text-muted-green); }
+    .jadwal-pill.active .jadwal-pill-count { background: var(--brand-lime); color: var(--brand-forest-dark); }
+</style>
+@endpush
+
+@push('scripts')
+<script>
+(function () {
+    // Tampilkan hanya jadwal terapis yang dipilih, tanpa memuat ulang halaman.
+    var kartu = document.querySelectorAll('[data-jadwal-terapis]');
+    var pill = document.querySelectorAll('[data-filter-terapis]');
+    var pilihTambah = document.getElementById('tambah-terapis');
+
+    function tampilkan(id) {
+        kartu.forEach(function (k) { k.classList.toggle('d-none', id !== '' && k.dataset.jadwalTerapis !== id); });
+        pill.forEach(function (p) {
+            var aktif = p.dataset.filterTerapis === id;
+            p.classList.toggle('active', aktif);
+            if (aktif) { p.setAttribute('aria-current', 'true'); } else { p.removeAttribute('aria-current'); }
+        });
+        if (pilihTambah && id !== '') pilihTambah.value = id;
+        var url = new URL(window.location.href);
+        if (id) { url.searchParams.set('terapis', id); } else { url.searchParams.delete('terapis'); }
+        history.replaceState(null, '', url);
+    }
+
+    pill.forEach(function (p) {
+        p.addEventListener('click', function (e) { e.preventDefault(); tampilkan(p.dataset.filterTerapis); });
+    });
+    // memilih terapis di form "Tambah Jam Praktik" ikut menyaring daftar di bawahnya
+    if (pilihTambah) pilihTambah.addEventListener('change', function () { tampilkan(pilihTambah.value); });
+})();
+</script>
+@endpush

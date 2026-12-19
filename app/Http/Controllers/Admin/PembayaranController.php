@@ -19,15 +19,29 @@ class PembayaranController extends Controller
 {
     public function index(Request $request): View
     {
+        $filter = $request->validate([
+            'q' => ['nullable', 'string', 'max:50'],
+            'status' => ['nullable', 'in:lunas,ditolak'],
+            'metode' => ['nullable', 'in:'.implode(',', array_keys(Pembayaran::METODE))],
+            'tanggal' => ['nullable', 'date'],
+        ]);
+
         $pembayaran = Pembayaran::with(['reservasi.pasien.user', 'reservasi.paket'])
-            ->when($request->filled('status'), fn ($q) => $q->where('status_pembayaran', $request->string('status')->toString()))
-            ->latest()
+            // cari berdasarkan kode booking reservasi (sebagian kode juga cocok)
+            ->when($filter['q'] ?? null, fn ($q, $kode) => $q->whereHas('reservasi',
+                fn ($r) => $r->where('kode_booking', 'like', '%'.trim($kode).'%')))
+            ->when($filter['status'] ?? null, fn ($q, $status) => $q->where('status_pembayaran', $status))
+            ->when($filter['metode'] ?? null, fn ($q, $metode) => $q->where('metode_pembayaran', $metode))
+            ->when($filter['tanggal'] ?? null, fn ($q, $tanggal) => $q->whereDate('tanggal_bayar', $tanggal))
+            ->orderByDesc('tanggal_bayar')
+            ->orderByDesc('id')
             ->paginate(10)
             ->withQueryString();
 
         $menungguBayar = ReservasiAntrean::belumDibayar()->count();
+        $adaFilter = collect($filter)->filter(fn ($v) => filled($v))->isNotEmpty();
 
-        return view('admin.pembayaran.index', compact('pembayaran', 'menungguBayar'));
+        return view('admin.pembayaran.index', compact('pembayaran', 'menungguBayar', 'adaFilter'));
     }
 
     public function create(Request $request): View
